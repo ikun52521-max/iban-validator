@@ -101,8 +101,14 @@ while (i < n) {
         done = true;
         break;
       }
+      // Fold this character into the suffix accumulator: a digit appends
+      // one decimal place, a letter (value 10-35) appends two.
       acc = v > 9 ? acc * 100 + v : acc * 10 + v;
-      if (acc > 90071992547409) acc %= 97; // stay exact below 2^53
+      // Reduce only near the exact-integer limit: 90071992547409 is
+      // floor((2^53 - 1) / 100), so one more *100 step from any acc at
+      // or below it still stays exact; reducing earlier would add a
+      // modulo per character for no benefit.
+      if (acc > 90071992547409) acc %= 97;
     }
     pos++;
   }
